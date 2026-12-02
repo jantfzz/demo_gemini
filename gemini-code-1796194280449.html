@@ -1,0 +1,108 @@
+<section class="table-panel" aria-label="Workspace usage breakdown">
+  <header class="table-toolbar">
+    <div class="table-title-group">
+      <h2 class="card-title">Workspace Breakdown</h2>
+      <span class="unit-tag tabular-nums">142 rows</span>
+    </div>
+
+    <div class="table-actions">
+      <label class="sr-only" for="workspace-filter">Filter workspaces</label>
+      <input
+        id="workspace-filter"
+        class="toolbar-input"
+        type="search"
+        placeholder="Filter by workspace or ID..."
+      />
+      <button type="button" class="toolbar-btn">Export CSV</button>
+    </div>
+  </header>
+
+  <div class="table-scroll-container" role="region" aria-label="Scrollable workspace metrics table" tabindex="0">
+    <table class="analytics-table">
+      <thead>
+        <tr>
+          <th scope="col" class="col-pinned">
+            <button type="button" class="sort-btn" aria-sort="ascending">
+              Workspace <span class="sort-indicator" aria-hidden="true">↑</span>
+            </button>
+          </th>
+          <th scope="col">Plan</th>
+          <th scope="col" class="col-center">Status</th>
+          <th scope="col" class="num-col">
+            <button type="button" class="sort-btn sort-btn-right">
+              Active Seats <span class="sort-indicator" aria-hidden="true">↕</span>
+            </button>
+          </th>
+          <th scope="col" class="num-col">Events (30d)</th>
+          <th scope="col" class="num-col">NRR</th>
+          <th scope="col" class="num-col">ARR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-pinned">
+            <div class="entity-cell">
+              <span class="entity-name">Acme Logistics</span>
+              <span class="entity-id">ws_8921a</span>
+            </div>
+          </td>
+          <td>Enterprise</td>
+          <td class="col-center">
+            <span class="status-badge status-positive">Healthy</span>
+          </td>
+          <td class="num-col">184</td>
+          <td class="num-col">1,492,310</td>
+          <td class="num-col">
+            <span class="delta-inline positive">+6.2%</span>
+          </td>
+          <td class="num-col">$84,000</td>
+        </tr>
+
+        <tr>
+          <td class="col-pinned">
+            <div class="entity-cell">
+              <span class="entity-name">Northstar Bio</span>
+              <span class="entity-id">ws_4410c</span>
+            </div>
+          </td>
+          <td>Growth</td>
+          <td class="col-center">
+            <span class="status-badge status-warning">Threshold</span>
+          </td>
+          <td class="num-col">42</td>
+          <td class="num-col">318,045</td>
+          <td class="num-col">
+            <span class="delta-inline neutral">0.0%</span>
+          </td>
+          <td class="num-col">$19,200</td>
+        </tr>
+
+        <tr>
+          <td class="col-pinned">
+            <div class="entity-cell">
+              <span class="entity-name">Kestrel Freight</span>
+              <span class="entity-id">ws_1093f</span>
+            </div>
+          </td>
+          <td>Enterprise</td>
+          <td class="col-center">
+            <span class="status-badge status-negative">At Risk</span>
+          </td>
+          <td class="num-col">96</td>
+          <td class="num-col">84,120</td>
+          <td class="num-col">
+            <span class="delta-inline negative">-8.4%</span>
+          </td>
+          <td class="num-col">$52,800</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty state shown when filters yield zero rows -->
+  <div class="table-empty-state" hidden>
+    <p class="empty-title">No workspaces match your current filters</p>
+    <p class="empty-subtitle">Adjust your search query or clear active filters to view all rows.</p>
+    <button type="button" class="toolbar-btn">Reset filters</button>
+  </div>
+</section>
