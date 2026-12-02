@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-density="compact" data-sidebar="expanded">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TelemetryOS — SaaS Analytics Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* ==========================================================================
+       DESIGN.MD SEMANTIC TOKEN CONTRACT (Light / Dark + Compact / Comfortable)
+       ========================================================================== */
+    :root {
+      /* Typography */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --text-page-title: 1.5rem;        /* 24px */
+      --leading-page-title: 1.25;      /* 30px */
+      --tracking-page-title: -0.02em;
+
+      --text-section-title: 1rem;      /* 16px */
+      --leading-section-title: 1.35;   /* 21.6px */
+      --tracking-section-title: -0.015em;
+
+      --text-kpi: 1.75rem;             /* 28px */
+      --leading-kpi: 1.15;             /* 32.2px */
+      --tracking-kpi: -0.025em;
+
+      --text-table-header: 0.6875rem;  /* 11px */
+      --leading-table-header: 1.3;     /* 14.3px */
+      --tracking-table-header: 0.04em;
+
+      --text-body: 0.8125rem;          /* 13px */
+      --leading-body: 1.4;             /* 18.2px */
+
+      /* Spacing & Layout */
+      --space-1: 0.25rem;  /* 4px */
+      --space-2: 0.5rem;   /* 8px */
+      --space-3: 0.75rem;  /* 12px */
+      --space-4: 1rem;     /* 16px */
+      --space-5: 1.25rem;  /* 20px */
+      --space-6: 1.5rem;   /* 24px */
+      --space-8: 2rem;     /* 32px */
+
+      --grid-gap: var(--space-3);          /* 12px */
+      --viewport-padding: var(--space-4);  /* 16px */
+      --topbar-height: 3rem;               /* 48px */
+      --sidebar-width: 13.75rem;           /* 220px */
+      --sidebar-rail-width: 3.5rem;        /* 56px */
+
+      /* Radii */
+      --radius-badge: 0.25rem;    /* 4px */
+      --radius-control: 0.375rem; /* 6px */
+      --radius-panel: 0.5rem;     /* 8px */
+
+      /* Light Theme Colors */
+      --bg-canvas: #F4F6F9;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F8FAFC;
+      --bg-hover: #EFF6FF;
+
+      --border-subtle: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      /* Series & Semantic Status (Light) */
+      --series-1: #2563EB;
+      --series-2: #0D9488;
+      --series-3: #D97706;
+      --series-4: #7C3AED;
+      --focus-ring: #2563EB;
+
+      --status-positive-text: #15803D;
+      --status-positive-bg: #DCFCE7;
+      --status-warning-text: #B45309;
+      --status-warning-bg: #FEF3C7;
+      --status-negative-text: #B91C1C;
+      --status-negative-bg: #FEE2E2;
+
+      /* Table Defaults (Compact: 36px) */
+      --table-header-height: 2.25rem;  /* 36px */
+      --table-row-height: 2.25rem;     /* 36px */
+      --table-cell-px: 0.625rem;       /* 10px */
+      --table-cell-py: 0.375rem;       /* 6px */
+    }
+
+    :root[data-theme="dark"] {
+      --bg-canvas: #0B0F17;
+      --bg-surface: #111827;
+      --bg-elevated: #172033;
+      --bg-hover: #1E293B;
+
+      --border-subtle: #1F2937;
+      --border-strong: #374151;
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+
+      /* Series & Semantic Status (Dark) */
+      --series-1: #60A5FA;
+      --series-2: #2DD4BF;
+      --series-3: #FBBF24;
+      --series-4: #A78BFA;
+      --focus-ring: #60A5FA;
+
+      --status-positive-text: #4ADE80;
+      --status-positive-bg: #052E16;
+      --status-warning-text: #FBBF24;
+      --status-warning-bg: #451A03;
+      --status-negative-text: #F87171;
+      --status-negative-bg: #450A0A;
+    }
+
+    :root[data-density="comfortable"] {
+      --table-row-height: 2.75rem;     /* 44px */
+      --table-cell-px: 0.75rem;        /* 12px */
+      --table-cell-py: 0.625rem;       /* 10px */
+    }
+
+    /* ==========================================================================
+       BASE & ACCESSIBILITY RULES
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: var(--leading-body);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :is(button, a, input, select, [tabindex]):focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       WORKSPACE SHELL (48px Top Bar + Collapsible 220px/56px Navigation Rail)
+       ========================================================================== */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) 1fr;
+      grid-template-rows: var(--topbar-height) 1fr;
+      min-height: 100vh;
+    }
+
+    :root[data-sidebar="collapsed"] .app-shell {
+      grid-template-columns: var(--sidebar-rail-width) 1fr;
+    }
+
+    /* Top Filter & Context Bar */
+    .topbar {
+      grid-column: 1 / -1;
+      height: var(--topbar-height);
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 var(--viewport-padding);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .rail-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--space-8);
+      height: var(--space-8);
+      padding: 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .rail-toggle-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-weight: 600;
+      font-size: var(--text-section-title);
+      letter-spacing: var(--tracking-section-title);
+      color: var(--text-primary);
+      padding: 0 var(--space-1);
+    }
+
+    .brand-square {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background-color: var(--series-1);
+      flex-shrink: 0;
+    }
+
+    .env-badge {
+      font-family: var(--font-mono);
+      font-size: var(--text-table-header);
+      font-weight: 600;
+      letter-spacing: var(--tracking-table-header);
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-badge);
+      padding: 2px var(--space-2);
+    }
+
+    /* Left Navigation Rail */
+    .sidebar {
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      padding: var(--space-3) var(--space-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      min-width: 0;
+    }
+
+    .nav-section-label {
+      font-size: var(--text-table-header);
+      font-weight: 600;
+      line-height: var(--leading-table-header);
+      letter-spacing: var(--tracking-table-header);
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: var(--space-2) var(--space-2) var(--space-1);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    :root[data-sidebar="collapsed"] .nav-section-label {
+      visibility: hidden;
+      height: var(--space-2);
+      padding: 0;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      height: var(--space-8);
+      padding: 0 var(--space-2);
+      border: 1px solid transparent;
+      border-radius: var(--radius-control);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item[aria-current="page"] {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+    }
+
+    .nav-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    :root[data-sidebar="collapsed"] .nav-item {
+      justify-content: center;
+      padding: 0;
+    }
+
+    :root[data-sidebar="collapsed"] .nav-label {
+      display: none;
+    }
+
+    /* Mobile Drawer Behavior (<1024px) */
+    @media (max-width: 1024px) {
+      .app-shell,
+      :root[data-sidebar="collapsed"] .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: var(--topbar-height);
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-width);
+        z-index: 30;
+        transform: translateX(-100%);
+      }
+
+      :root[data-mobile-nav="open"] .sidebar {
+        transform: translateX(0);
+      }
+
+      :root[data-sidebar="collapsed"] .nav-item {
+        justify-content: flex-start;
+        padding: 0 var(--space-2);
+      }
+
+      :root[data-sidebar="collapsed"] .nav-label {
+        display: inline;
+      }
+
+      :root[data-sidebar="collapsed"] .nav-section-label {
+        visibility: visible;
+        height: auto;
+        padding: var(--space-2) var(--space-2) var(--space-1);
+      }
+    }
+
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: var(--topbar-height) 0 0 0;
+      background-color: rgba(11, 15, 23, 0.5);
+      z-index: 25;
+    }
+
+    @media (max-width: 1024px) {
+      :root[data-mobile-nav="open"] .mobile-backdrop {
+        display: block;
+      }
+    }
+
+    /* ==========================================================================
+       MAIN ANALYTICAL WORKSPACE & 32px CONTROLS
+       ========================================================================== */
+    .main-content {
+      padding: var(--viewport-padding);
+      display: flex;
+      flex-direction: column;
+      gap: var(--grid-gap);
+      min-width: 0;
+    }
+
+    @media (max-width: 640px) {
+      .main-content {
+        padding: var(--space-3);
+      }
+    }
+
+    .page-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: var(--text-page-title);
+      font-weight: 600;
+      line-height: var(--leading-page-title);
+      letter-spacing: var(--tracking-page-title);
+      color: var(--text-primary);
+    }
+
+    .page-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-family: var(--font-mono);
+      font-size: var(--text-table-header);
+      color: var(--text-muted);
+    }
+
+    /* 32px Toolbar Controls */
+    .toolbar-select,
+    .toolbar-input {
+      height: var(--space-8); /* 32px */
+      padding: 0 var(--space-3);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+    }
+
+    .toolbar-input {
+      min-width: 220px;
+    }
+
+    .toolbar-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .toolbar-btn {
+      height: var(--space-8); /* 32px */
+      padding: 0 var(--space-3);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .toolbar-btn:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .toolbar-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      height: var(--space-8); /* 32px */
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .segmented-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      font-weight: 500;
+      padding: 0 var(--space-2);
+      border-radius: var(--radius-badge);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .segmented-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .segmented-btn[aria-pressed="true"] {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .hide-mobile {
+        display: none;
+      }
+      .toolbar-input {
+        min-width: 150px;
+        flex: 1;
+      }
+    }
+
+    /* ==========================================================================
+       KPI CARDS (1px borders, no shadows, 32px max header, tabular numbers)
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--grid-gap);
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card,
+    .chart-panel,
+    .table-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-panel);
+    }
+
+    .kpi-card,
+    .chart-panel {
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      min-height: var(--space-6);
+      max-height: var(--space-8); /* 32px max header height */
+    }
+
+    .chart-title-group,
+    .table-title-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: var(--text-section-title);
+      font-weight: 600;
+      line-height: var(--leading-section-title);
+      letter-spacing: var(--tracking-section-title);
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .unit-tag {
+      font-family: var(--font-mono);
+      font-size: var(--text-table-header);
+      font-weight: 600;
+      line-height: var(--leading-table-header);
+      letter-spacing: var(--tracking-table-header);
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-badge);
+      padding: 2px var(--space-2);
+      white-space: nowrap;
+    }
+
+    .kpi-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-top: auto;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: var(--text-kpi);
+      font-weight: 600;
+      line-height: var(--leading-kpi);
+      letter-spacing: var(--tracking-kpi);
+      color: var(--text-primary);
+    }
+
+    .kpi-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-body);
+      line-height: var(--leading-body);
+    }
+
+    .delta-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px var(--space-2);
+      border-radius: var(--radius-badge);
+      font-family: var(--font-mono);
+      font-size: var(--text-table-header);
+      font-weight: 600;
+      line-height: var(--leading-table-header);
+    }
+
+    .delta-positive {
+      color: var(--status-positive-text);
+      background-color: var(--status-positive-bg);
+    }
+
+    .delta-warning {
+      color: var(--status-warning-text);
+      background-color: var(--status-warning-bg);
+    }
+
+    .delta-negative {
+      color: var(--status-negative-text);
+      background-color: var(--status-negative-bg);
+    }
+
+    .delta-baseline {
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       INTERACTIVE SVG MULTI-SERIES CHART PANEL
+       ========================================================================== */
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      white-space: nowrap;
+    }
+
+    .legend-swatch {
+      display: inline-block;
+      width: var(--space-3);
+      height: 2px;
+      flex-shrink: 0;
+    }
+
+    .legend-swatch.series-1 {
+      background-color: var(--series-1);
+    }
+
+    .legend-swatch.series-2 {
+      background-color: var(--series-2);
+    }
+
+    .legend-swatch.dashed {
+      background: repeating-linear-gradient(
+        to right,
+        var(--series-2) 0,
+        var(--series-2) 3px,
+        transparent 3px,
+        transparent 5px
+      );
+    }
+
+    .chart-viewport {
+      position: relative;
+      width: 100%;
+      height: 204px;
+      user-select: none;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .chart-grid-line {
+      stroke: var(--border-subtle);
+      stroke-width: 1;
+    }
+
+    .chart-axis-label {
+      fill: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .chart-line-series-1 {
+      stroke: var(--series-1);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .chart-line-series-2 {
+      stroke: var(--series-2);
+      stroke-width: 2;
+      stroke-dasharray: 4 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .chart-crosshair {
+      stroke: var(--border-strong);
+      stroke-width: 1;
+      stroke-dasharray: 2 2;
+    }
+
+    .chart-dot-1 {
+      fill: var(--series-1);
+      stroke: var(--bg-surface);
+      stroke-width: 2;
+    }
+
+    .chart-dot-2 {
+      fill: var(--series-2);
+      stroke: var(--bg-surface);
+      stroke-width: 2;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: var(--space-2);
+      right: var(--space-2);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      padding: var(--space-2) var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      min-width: 176px;
+      pointer-events: none;
+    }
+
+    .tooltip-date {
+      font-family: var(--font-mono);
+      font-size: var(--text-table-header);
+      font-weight: 600;
+      line-height: var(--leading-table-header);
+      letter-spacing: var(--tracking-table-header);
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: var(--space-1);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .tooltip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .tooltip-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      color: var(--text-secondary);
+    }
+
+    .tooltip-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       DENSE DATA TABLE (36px compact / 44px comfortable, sticky header & pinned col)
+       ========================================================================== */
+    .table-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .table-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .table-scroll-container {
+      width: 100%;
+      max-height: 360px;
+      overflow: auto;
+    }
+
+    .analytics-table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: separate;
+      border-spacing: 0;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .analytics-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: var(--table-header-height);
+      padding: var(--table-cell-py) var(--table-cell-px);
+      background-color: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-size: var(--text-table-header);
+      font-weight: 600;
+      line-height: var(--leading-table-header);
+      letter-spacing: var(--tracking-table-header);
+      text-transform: uppercase;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .analytics-table .col-pinned {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .analytics-table thead th.col-pinned {
+      z-index: 3;
+      background-color: var(--bg-elevated);
+    }
+
+    .analytics-table tbody tr {
+      height: var(--table-row-height);
+    }
+
+    .analytics-table tbody td {
+      padding: var(--table-cell-py) var(--table-cell-px);
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .analytics-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .analytics-table tbody tr:hover td,
+    .analytics-table tbody tr:hover td.col-pinned {
+      background-color: var(--bg-hover);
+    }
+
+    .analytics-table .col-center {
+      text-align: center;
+    }
+
+    .analytics-table .num-col {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      cursor: pointer;
+    }
+
+    .sort-btn-right {
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .sort-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .sort-indicator {
+      color: var(--text-muted);
+    }
+
+    .sort-btn[aria-sort="ascending"] .sort-indicator,
+    .sort-btn[aria-sort="descending"] .sort-indicator {
+      color: var(--series-1);
+    }
+
+    .entity-cell {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-2);
+    }
+
+    .entity-name {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .entity-id {
+      font-family: var(--font-mono);
+      font-size: var(--text-table-header);
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px var(--space-2);
+      border-radius: var(--radius-badge);
+      font-size: var(--text-table-header);
+      font-weight: 600;
+      line-height: var(--leading-table-header);
+      letter-spacing: var(--tracking-table-header);
+      text-transform: uppercase;
+    }
+
+    .status-positive {
+      color: var(--status-positive-text);
+      background-color: var(--status-positive-bg);
+    }
+
+    .status-warning {
+      color: var(--status-warning-text);
+      background-color: var(--status-warning-bg);
+    }
+
+    .status-negative {
+      color: var(--status-negative-text);
+      background-color: var(--status-negative-bg);
+    }
+
+    .delta-inline.positive {
+      color: var(--status-positive-text);
+    }
+
+    .delta-inline.negative {
+      color: var(--status-negative-text);
+    }
+
+    .delta-inline.neutral {
+      color: var(--text-muted);
+    }
+
+    /* Zero-Row Empty State */
+    .table-empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: var(--space-8) var(--space-4);
+      gap: var(--space-2);
+    }
+
+    .table-empty-state[hidden] {
+      display: none;
+    }
+
+    .empty-title {
+      margin: 0;
+      font-size: var(--text-section-title);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .empty-subtitle {
+      margin: 0 0 var(--space-2);
+      color: var(--text-secondary);
+    }
+
+    /* Inline Status Toast for CSV Export / Actions (no alert()) */
+    .status-banner {
+      position: fixed;
+      bottom: var(--space-4);
+      right: var(--space-4);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      padding: var(--space-2) var(--space-3);
+      font-family: var(--font-mono);
+      font-size: var(--text-body);
+      color: var(--text-primary);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .status-banner[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 48px Top Filter & Context Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          type="button"
+          id="rail-toggle"
+          class="rail-toggle-btn"
+          aria-label="Toggle navigation sidebar"
+          aria-expanded="true"
+          title="Collapse or expand navigation rail"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="11" rx="1.5" />
+            <line x1="6" y1="2.5" x2="6" y2="13.5" />
+          </svg>
+        </button>
+
+        <span class="brand-mark">
+          <span class="brand-square" aria-hidden="true"></span>
+          TelemetryOS
+        </span>
+        <span class="env-badge hide-mobile">Prod · US-East</span>
+      </div>
+
+      <div class="topbar-right">
+        <label class="sr-only" for="date-range">Reporting window</label>
+        <select id="date-range" class="toolbar-select" aria-label="Reporting window">
+          <option value="7d">Last 7 days</option>
+          <option value="30d" selected>Last 30 days</option>
+          <option value="90d">Last 90 days</option>
+        </select>
+
+        <!-- Density Toggle (Compact 36px vs Comfortable 44px) -->
+        <div class="segmented-control hide-mobile" role="group" aria-label="Table row density">
+          <button
+            type="button"
+            class="segmented-btn"
+            data-density-btn="compact"
+            aria-pressed="true"
+          >
+            Compact
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-density-btn="comfortable"
+            aria-pressed="false"
+          >
+            Comfortable
+          </button>
+        </div>
+
+        <!-- Theme Toggle (Light vs Dark) -->
+        <div class="segmented-control" role="group" aria-label="Color theme">
+          <button
+            type="button"
+            class="segmented-btn"
+            data-theme-btn="light"
+            aria-pressed="true"
+          >
+            Light
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-theme-btn="dark"
+            aria-pressed="false"
+          >
+            Dark
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="mobile-backdrop" class="mobile-backdrop" aria-hidden="true"></div>
+
+    <!-- Collapsible Left Navigation Rail (220px expanded / 56px icon rail) -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="nav-section-label">Analytics</div>
+
+      <button type="button" class="nav-item" data-view="revenue" aria-current="page" title="Revenue & Retention">
+        <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2 12.5h12M3.5 10V7.5M6.5 10V5M9.5 10V6.5M12.5 10V3.5" stroke-linecap="round" />
+        </svg>
+        <span class="nav-label">Revenue &amp; Retention</span>
+      </button>
+
+      <button type="button" class="nav-item" data-view="ingestion" title="Event Ingestion">
+        <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2 8.5h2.5l1.5-4 2.5 7 1.5-3H14" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="nav-label">Event Ingestion</span>
+      </button>
+
+      <button type="button" class="nav-item" data-view="cohorts" title="Cohort Explorer">
+        <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" />
+          <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" />
+          <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" />
+          <rect x="9" y="9" width="4.5" height="4.5" rx="1" />
+        </svg>
+        <span class="nav-label">Cohort Explorer</span>
+      </button>
+
+      <div class="nav-section-label">Operations</div>
+
+      <button type="button" class="nav-item" data-view="alerts" title="Threshold Alerts">
+        <svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 2.5l5.5 10h-11L8 2.5zM8 6.5v3M8 11.2v.3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="nav-label">Threshold Alerts</span>
+      </button>
+    </aside>
+
+    <!-- Main Analytical Workspace -->
+    <main class="main-content" id="main-workspace">
+      <div class="page-header">
+        <h1 id="view-heading" class="page-title">Revenue &amp; Retention</h1>
+        <div class="page-meta tabular-nums">
+          <span id="view-window-label">Window: 30d vs prior 30d</span>
+          <span aria-hidden="true">·</span>
+          <span>UTC 2026-12-02 14:00</span>
+        </div>
+      </div>
+
+      <!-- KPI Strip (3 Cards) -->
+      <section id="kpi-strip" class="kpi-grid" aria-label="Primary metrics"></section>
+
+      <!-- Interactive Multi-Series SVG Chart -->
+      <article class="chart-panel">
+        <header class="card-header">
+          <div class="chart-title-group">
+            <h2 id="chart-title" class="card-title">Daily Active Workspaces</h2>
+            <span id="chart-unit" class="unit-tag">Count</span>
+          </div>
+
+          <div class="chart-legend" role="list" aria-label="Chart series">
+            <span class="legend-item" role="listitem">
+              <span class="legend-swatch series-1" aria-hidden="true"></span>
+              <span id="legend-current-label">Current 30d</span>
+            </span>
+            <span class="legend-item" role="listitem">
+              <span class="legend-swatch series-2 dashed" aria-hidden="true"></span>
+              <span id="legend-prior-label">Prior 30d</span>
+            </span>
+          </div>
+        </header>
+
+        <div id="chart-viewport" class="chart-viewport" tabindex="0" role="application" aria-label="Interactive time series chart. Move pointer or use Left and Right arrow keys to inspect data points.">
+          <svg id="chart-svg" class="chart-svg" viewBox="0 0 720 204" preserveAspectRatio="none">
+            <!-- Grid lines & Y-axis labels -->
+            <g id="chart-grid"></g>
+            <!-- Prior period (dashed) -->
+            <polyline id="chart-line-prior" class="chart-line-series-2" points="" />
+            <!-- Current period (solid) -->
+            <polyline id="chart-line-current" class="chart-line-series-1" points="" />
+            <!-- Hover Crosshair & Active Markers -->
+            <g id="chart-hover-layer">
+              <line id="crosshair-line" class="chart-crosshair" x1="0" y1="12" x2="0" y2="176" />
+              <circle id="dot-prior" class="chart-dot-2" cx="0" cy="0" r="4" />
+              <circle id="dot-current" class="chart-dot-1" cx="0" cy="0" r="4" />
+            </g>
+            <!-- X-axis labels -->
+            <g id="chart-x-axis"></g>
+          </svg>
+
+          <!-- Live Multi-Series Tooltip -->
+          <div id="chart-tooltip" class="chart-tooltip" role="status" aria-live="polite">
+            <div class="tooltip-date">
+              <span id="tooltip-date-text">Dec 02</span>
+              <span id="tooltip-delta-text" class="tabular-nums">+9.6%</span>
+            </div>
+            <div class="tooltip-row">
+              <span class="tooltip-label">
+                <span class="legend-swatch series-1" aria-hidden="true"></span>
+                Current
+              </span>
+              <span id="tooltip-current-val" class="tooltip-val tabular-nums">4,812</span>
+            </div>
+            <div class="tooltip-row">
+              <span class="tooltip-label">
+                <span class="legend-swatch series-2 dashed" aria-hidden="true"></span>
+                Prior
+              </span>
+              <span id="tooltip-prior-val" class="tooltip-val tabular-nums">4,390</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Dense Analytics Data Table -->
+      <section class="table-panel" aria-label="Workspace telemetry breakdown">
+        <header class="table-toolbar">
+          <div class="table-title-group">
+            <h2 id="table-title" class="card-title">Workspace Breakdown</h2>
+            <span id="row-count-badge" class="unit-tag tabular-nums">8 rows</span>
+          </div>
+
+          <div class="table-actions">
+            <label class="sr-only" for="status-filter">Filter by status</label>
+            <select id="status-filter" class="toolbar-select" aria-label="Filter by status">
+              <option value="all" selected>All statuses</option>
+              <option value="Healthy">Healthy</option>
+              <option value="Threshold">Threshold</option>
+              <option value="At Risk">At Risk</option>
+            </select>
+
+            <label class="sr-only" for="workspace-filter">Search workspaces</label>
+            <input
+              id="workspace-filter"
+              class="toolbar-input"
+              type="search"
+              placeholder="Filter workspace, ID, or plan..."
+            />
+
+            <button type="button" id="export-csv-btn" class="toolbar-btn">
+              Export CSV
+            </button>
+          </div>
+        </header>
+
+        <div
+          id="table-scroll"
+          class="table-scroll-container"
+          role="region"
+          aria-label="Scrollable workspace metrics table"
+          tabindex="0"
+        >
+          <table class="analytics-table">
+            <thead>
+              <tr>
+                <th scope="col" class="col-pinned">
+                  <button type="button" class="sort-btn" data-sort="name" aria-sort="ascending">
+                    Workspace <span class="sort-indicator" aria-hidden="true">↑</span>
+                  </button>
+                </th>
+                <th scope="col">
+                  <button type="button" class="sort-btn" data-sort="plan" aria-sort="none">
+                    Plan <span class="sort-indicator" aria-hidden="true">↕</span>
+                  </button>
+                </th>
+                <th scope="col" class="col-center">
+                  <button type="button" class="sort-btn" data-sort="status" aria-sort="none">
+                    Status <span class="sort-indicator" aria-hidden="true">↕</span>
+                  </button>
+                </th>
+                <th scope="col" class="num-col">
+                  <button type="button" class="sort-btn sort-btn-right" data-sort="seats" aria-sort="none">
+                    Active Seats <span class="sort-indicator" aria-hidden="true">↕</span>
+                  </button>
+                </th>
+                <th scope="col" class="num-col">
+                  <button type="button" class="sort-btn sort-btn-right" data-sort="events" aria-sort="none">
+                    Events <span class="sort-indicator" aria-hidden="true">↕</span>
+                  </button>
+                </th>
+                <th scope="col" class="num-col">
+                  <button type="button" class="sort-btn sort-btn-right" data-sort="nrrDelta" aria-sort="none">
+                    NRR Delta <span class="sort-indicator" aria-hidden="true">↕</span>
+                  </button>
+                </th>
+                <th scope="col" class="num-col">
+                  <button type="button" class="sort-btn sort-btn-right" data-sort="arr" aria-sort="none">
+                    ARR <span class="sort-indicator" aria-hidden="true">↕</span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="workspace-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Zero-Row Empty State -->
+        <div id="table-empty" class="table-empty-state" hidden>
+          <p class="empty-title">No workspaces match your current filters</p>
+          <p class="empty-subtitle">Adjust your search query or status filter to restore rows.</p>
+          <button type="button" id="reset-filters-btn" class="toolbar-btn">Reset filters</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Non-blocking Export / Action Confirmation Banner -->
+  <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    /* ==========================================================================
+       STRUCTURED TELEMETRY DATASETS (By View + Reporting Window)
+       ========================================================================== */
+    const WORKSPACE_BASE = [
+      { id: 'ws_8921a', name: 'Acme Logistics', plan: 'Enterprise', status: 'Healthy', seats: 184, events30d: 1492310, nrrDelta: 6.2, arr: 84000 },
+      { id: 'ws_7742b', name: 'Boreal Grid', plan: 'Enterprise', status: 'Healthy', seats: 128, events30d: 984120, nrrDelta: 3.8, arr: 64800 },
+      { id: 'ws_3190g', name: 'Cinder Payments', plan: 'Enterprise', status: 'Healthy', seats: 210, events30d: 2140800, nrrDelta: 7.4, arr: 96000 },
+      { id: 'ws_5508h', name: 'Halcyon Health', plan: 'Growth', status: 'Healthy', seats: 54, events30d: 429100, nrrDelta: 2.1, arr: 26400 },
+      { id: 'ws_1093f', name: 'Kestrel Freight', plan: 'Enterprise', status: 'At Risk', seats: 96, events30d: 84120, nrrDelta: -8.4, arr: 52800 },
+      { id: 'ws_4410c', name: 'Northstar Bio', plan: 'Growth', status: 'Threshold', seats: 42, events30d: 318045, nrrDelta: 0.0, arr: 19200 },
+      { id: 'ws_6180d', name: 'Solstice Robotics', plan: 'Growth', status: 'Healthy', seats: 64, events30d: 612900, nrrDelta: 4.5, arr: 31200 },
+      { id: 'ws_9305e', name: 'Vanguard Coldchain', plan: 'Growth', status: 'Threshold', seats: 28, events30d: 140210, nrrDelta: -1.2, arr: 14400 }
+    ];
+
+    const WINDOW_CONFIG = {
+      '7d': {
+        label: '7d vs prior 7d',
+        eventScale: 0.24,
+        seatOffset: -2,
+        nrrShift: -0.4,
+        dates: ['Nov 26', 'Nov 27', 'Nov 28', 'Nov 29', 'Nov 30', 'Dec 01', 'Dec 02'],
+        seriesScale: 0.96
+      },
+      '30d': {
+        label: '30d vs prior 30d',
+        eventScale: 1.0,
+        seatOffset: 0,
+        nrrShift: 0.0,
+        dates: ['Nov 04', 'Nov 09', 'Nov 14', 'Nov 19', 'Nov 24', 'Nov 28', 'Dec 02'],
+        seriesScale: 1.0
+      },
+      '90d': {
+        label: '90d vs prior 90d',
+        eventScale: 2.88,
+        seatOffset: 6,
+        nrrShift: 0.9,
+        dates: ['Sep 05', 'Sep 20', 'Oct 05', 'Oct 20', 'Nov 04', 'Nov 19', 'Dec 02'],
+        seriesScale: 1.05
+      }
+    };
+
+    const VIEW_CONFIG = {
+      revenue: {
+        title: 'Revenue & Retention',
+        chartTitle: 'Daily Active Workspaces',
+        chartUnit: 'Count',
+        tableTitle: 'Workspace Breakdown',
+        formatVal: (v) => Math.round(v).toLocaleString('en-US'),
+        kpis: {
+          '7d': [
+            { title: 'Net Revenue Retention', unit: 'Percent', value: '114.2%', delta: '+1.8%', tone: 'positive' },
+            { title: 'Annual Recurring Revenue', unit: 'USD', value: '$4,286,400', delta: '+1.3%', tone: 'positive' },
+            { title: 'Gross Logo Churn', unit: 'Percent', value: '0.44%', delta: '+0.08%', tone: 'negative' }
+          ],
+          '30d': [
+            { title: 'Net Revenue Retention', unit: 'Percent', value: '114.8%', delta: '+2.4%', tone: 'positive' },
+            { title: 'Annual Recurring Revenue', unit: 'USD', value: '$4,286,400', delta: '+5.1%', tone: 'positive' },
+            { title: 'Gross Logo Churn', unit: 'Percent', value: '1.82%', delta: '+0.34%', tone: 'negative' }
+          ],
+          '90d': [
+            { title: 'Net Revenue Retention', unit: 'Percent', value: '116.1%', delta: '+4.2%', tone: 'positive' },
+            { title: 'Annual Recurring Revenue', unit: 'USD', value: '$4,286,400', delta: '+14.6%', tone: 'positive' },
+            { title: 'Gross Logo Churn', unit: 'Percent', value: '4.95%', delta: '-0.62%', tone: 'positive' }
+          ]
+        },
+        currentSeries: [4120, 4245, 4390, 4480, 4615, 4730, 4812],
+        priorSeries: [3910, 3980, 3945, 4110, 4085, 4260, 4390]
+      },
+      ingestion: {
+        title: 'Event Ingestion',
+        chartTitle: 'Ingested Events / Day',
+        chartUnit: 'Thousands',
+        tableTitle: 'Workspace Ingestion Volume',
+        formatVal: (v) => `${Math.round(v).toLocaleString('en-US')}k`,
+        kpis: {
+          '7d': [
+            { title: 'Daily Event Throughput', unit: 'Events/s', value: '18,420', delta: '+6.4%', tone: 'positive' },
+            { title: 'P99 Pipeline Latency', unit: 'ms', value: '142 ms', delta: '-11 ms', tone: 'positive' },
+            { title: 'Dropped Payload Rate', unit: 'Percent', value: '0.02%', delta: '+0.01%', tone: 'warning' }
+          ],
+          '30d': [
+            { title: 'Daily Event Throughput', unit: 'Events/s', value: '17,890', delta: '+12.8%', tone: 'positive' },
+            { title: 'P99 Pipeline Latency', unit: 'ms', value: '148 ms', delta: '-19 ms', tone: 'positive' },
+            { title: 'Dropped Payload Rate', unit: 'Percent', value: '0.03%', delta: '+0.01%', tone: 'warning' }
+          ],
+          '90d': [
+            { title: 'Daily Event Throughput', unit: 'Events/s', value: '16,540', delta: '+28.4%', tone: 'positive' },
+            { title: 'P99 Pipeline Latency', unit: 'ms', value: '156 ms', delta: '-34 ms', tone: 'positive' },
+            { title: 'Dropped Payload Rate', unit: 'Percent', value: '0.02%', delta: '-0.02%', tone: 'positive' }
+          ]
+        },
+        currentSeries: [1640, 1710, 1790, 1840, 1920, 2015, 2110],
+        priorSeries: [1480, 1510, 1545, 1600, 1630, 1690, 1740]
+      },
+      cohorts: {
+        title: 'Cohort Explorer',
+        chartTitle: '90-Day Seat Expansion Index',
+        chartUnit: 'Index',
+        tableTitle: 'Cohort Workspace Breakdown',
+        formatVal: (v) => `${v.toFixed(1)}%`,
+        kpis: {
+          '7d': [
+            { title: 'M3 Seat Retention', unit: 'Percent', value: '96.4%', delta: '+0.8%', tone: 'positive' },
+            { title: 'Median Time to Value', unit: 'Hours', value: '6.2 h', delta: '-1.4 h', tone: 'positive' },
+            { title: 'Under-Utilized Seats', unit: 'Percent', value: '11.4%', delta: '+1.2%', tone: 'warning' }
+          ],
+          '30d': [
+            { title: 'M3 Seat Retention', unit: 'Percent', value: '95.8%', delta: '+1.9%', tone: 'positive' },
+            { title: 'Median Time to Value', unit: 'Hours', value: '6.8 h', delta: '-2.1 h', tone: 'positive' },
+            { title: 'Under-Utilized Seats', unit: 'Percent', value: '12.1%', delta: '-0.9%', tone: 'positive' }
+          ],
+          '90d': [
+            { title: 'M3 Seat Retention', unit: 'Percent', value: '94.9%', delta: '+3.1%', tone: 'positive' },
+            { title: 'Median Time to Value', unit: 'Hours', value: '7.4 h', delta: '-3.5 h', tone: 'positive' },
+            { title: 'Under-Utilized Seats', unit: 'Percent', value: '13.5%', delta: '-2.4%', tone: 'positive' }
+          ]
+        },
+        currentSeries: [101.2, 103.5, 105.8, 108.0, 110.4, 112.9, 114.8],
+        priorSeries: [100.4, 101.8, 102.9, 104.5, 106.1, 107.8, 109.2]
+      },
+      alerts: {
+        title: 'Threshold Alerts',
+        chartTitle: 'Active Threshold Breaches',
+        chartUnit: 'Alerts',
+        tableTitle: 'Monitored Workspace Thresholds',
+        formatVal: (v) => Math.round(v).toString(),
+        kpis: {
+          '7d': [
+            { title: 'Open Critical Alerts', unit: 'Count', value: '1', delta: '-1', tone: 'positive' },
+            { title: 'Mean Time to Acknowledge', unit: 'Minutes', value: '9.4 m', delta: '-2.2 m', tone: 'positive' },
+            { title: 'Workspaces Near Quota', unit: 'Count', value: '2', delta: '0', tone: 'warning' }
+          ],
+          '30d': [
+            { title: 'Open Critical Alerts', unit: 'Count', value: '1', delta: '-2', tone: 'positive' },
+            { title: 'Mean Time to Acknowledge', unit: 'Minutes', value: '11.2 m', delta: '-4.1 m', tone: 'positive' },
+            { title: 'Workspaces Near Quota', unit: 'Count', value: '2', delta: '+1', tone: 'warning' }
+          ],
+          '90d': [
+            { title: 'Open Critical Alerts', unit: 'Count', value: '1', delta: '-4', tone: 'positive' },
+            { title: 'Mean Time to Acknowledge', unit: 'Minutes', value: '13.6 m', delta: '-6.8 m', tone: 'positive' },
+            { title: 'Workspaces Near Quota', unit: 'Count', value: '2', delta: '-1', tone: 'positive' }
+          ]
+        },
+        currentSeries: [5, 4, 4, 3, 2, 2, 1],
+        priorSeries: [7, 6, 7, 5, 5, 4, 3]
+      }
+    };
+
+    /* ==========================================================================
+       APPLICATION STATE
+       ========================================================================== */
+    const state = {
+      view: 'revenue',
+      window: '30d',
+      search: '',
+      statusFilter: 'all',
+      sortKey: 'name',
+      sortDir: 'asc',
+      hoveredIndex: 6,
+      chartPoints: []
+    };
+
+    const root = document.documentElement;
+
+    /* ==========================================================================
+       THEME, DENSITY & NAVIGATION SHELL CONTROLS
+       ========================================================================== */
+    document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const theme = btn.getAttribute('data-theme-btn');
+        root.setAttribute('data-theme', theme);
+        document.querySelectorAll('[data-theme-btn]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-density-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const density = btn.getAttribute('data-density-btn');
+        root.setAttribute('data-density', density);
+        document.querySelectorAll('[data-density-btn]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+      });
+    });
+
+    const railToggleBtn = document.getElementById('rail-toggle');
+    const mobileBackdrop = document.getElementById('mobile-backdrop');
+
+    railToggleBtn.addEventListener('click', () => {
+      const isMobile = window.innerWidth <= 1024;
+      if (isMobile) {
+        const isOpen = root.getAttribute('data-mobile-nav') === 'open';
+        root.setAttribute('data-mobile-nav', isOpen ? 'closed' : 'open');
+        railToggleBtn.setAttribute('aria-expanded', String(!isOpen));
+      } else {
+        const isCollapsed = root.getAttribute('data-sidebar') === 'collapsed';
+        root.setAttribute('data-sidebar', isCollapsed ? 'expanded' : 'collapsed');
+        railToggleBtn.setAttribute('aria-expanded', String(isCollapsed));
+      }
+    });
+
+    mobileBackdrop.addEventListener('click', () => {
+      root.setAttribute('data-mobile-nav', 'closed');
+      railToggleBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    document.querySelectorAll('.nav-item[data-view]').forEach((item) => {
+      item.addEventListener('click', () => {
+        state.view = item.getAttribute('data-view');
+        document.querySelectorAll('.nav-item[data-view]').forEach((nav) => {
+          if (nav === item) {
+            nav.setAttribute('aria-current', 'page');
+          } else {
+            nav.removeAttribute('aria-current');
+          }
+        });
+
+        if (window.innerWidth <= 1024) {
+          root.setAttribute('data-mobile-nav', 'closed');
+          railToggleBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        renderAll();
+      });
+    });
+
+    document.getElementById('date-range').addEventListener('change', (e) => {
+      state.window = e.target.value;
+      renderAll();
+    });
+
+    /* ==========================================================================
+       KPI STRIP RENDERER
+       ========================================================================== */
+    function renderKpis() {
+      const viewData = VIEW_CONFIG[state.view];
+      const windowData = WINDOW_CONFIG[state.window];
+      const kpis = viewData.kpis[state.window];
+
+      document.getElementById('view-heading').textContent = viewData.title;
+      document.getElementById('view-window-label').textContent = `Window: ${windowData.label}`;
+
+      const kpiStrip = document.getElementById('kpi-strip');
+      kpiStrip.innerHTML = kpis
+        .map(
+          (kpi) => `
+          <article class="kpi-card">
+            <header class="card-header">
+              <h2 class="card-title">${kpi.title}</h2>
+              <span class="unit-tag">${kpi.unit}</span>
+            </header>
+            <div class="kpi-body">
+              <div class="kpi-value tabular-nums">${kpi.value}</div>
+              <div class="kpi-meta">
+                <span class="delta-badge delta-${kpi.tone} tabular-nums">${kpi.delta}</span>
+                <span class="delta-baseline">vs prior ${state.window}</span>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    /* ==========================================================================
+       INTERACTIVE SVG CHART & LIVE CROSSHAIR TOOLTIP
+       ========================================================================== */
+    function renderChart() {
+      const viewData = VIEW_CONFIG[state.view];
+      const winData = WINDOW_CONFIG[state.window];
+
+      document.getElementById('chart-title').textContent = viewData.chartTitle;
+      document.getElementById('chart-unit').textContent = viewData.chartUnit;
+      document.getElementById('legend-current-label').textContent = `Current ${state.window}`;
+      document.getElementById('legend-prior-label').textContent = `Prior ${state.window}`;
+
+      const scale = state.view === 'cohorts' || state.view === 'alerts' ? 1 : winData.seriesScale;
+      const currentVals = viewData.currentSeries.map((v) => v * scale);
+      const priorVals = viewData.priorSeries.map((v) => v * scale);
+      const dates = winData.dates;
+
+      const allVals = [...currentVals, ...priorVals];
+      const rawMin = Math.min(...allVals);
+      const rawMax = Math.max(...allVals);
+      const pad = Math.max((rawMax - rawMin) * 0.2, 1);
+      const minVal = Math.max(0, rawMin - pad);
+      const maxVal = rawMax + pad;
+
+      const padLeft = 46;
+      const padRight = 16;
+      const padTop = 16;
+      const padBottom = 176;
+      const plotW = 720 - padLeft - padRight;
+      const plotH = padBottom - padTop;
+
+      const toX = (i) => padLeft + (i / (currentVals.length - 1)) * plotW;
+      const toY = (val) => padBottom - ((val - minVal) / (maxVal - minVal || 1)) * plotH;
+
+      // Grid lines & Y-axis ticks
+      const gridGroup = document.getElementById('chart-grid');
+      const ticks = [0, 0.5, 1];
+      gridGroup.innerHTML = ticks
+        .map((t) => {
+          const val = minVal + t * (maxVal - minVal);
+          const y = toY(val).toFixed(1);
+          const formatted = viewData.formatVal(val);
+          return `
+            <line x1="${padLeft}" y1="${y}" x2="${720 - padRight}" y2="${y}" class="chart-grid-line" />
+            <text x="${padLeft - 8}" y="${Number(y) + 3}" text-anchor="end" class="chart-axis-label">${formatted}</text>
+          `;
+        })
+        .join('');
+
+      // X-axis date ticks
+      const xAxisGroup = document.getElementById('chart-x-axis');
+      xAxisGroup.innerHTML = dates
+        .map((d, i) => {
+          const x = toX(i).toFixed(1);
+          return `<text x="${x}" y="196" text-anchor="middle" class="chart-axis-label">${d}</text>`;
+        })
+        .join('');
+
+      // Compute point coordinates
+      state.chartPoints = currentVals.map((curr, i) => {
+        const prior = priorVals[i];
+        return {
+          index: i,
+          date: dates[i],
+          x: toX(i),
+          yCurr: toY(curr),
+          yPrior: toY(prior),
+          curr,
+          prior
+        };
+      });
+
+      document.getElementById('chart-line-current').setAttribute(
+        'points',
+        state.chartPoints.map((p) => `${p.x.toFixed(1)},${p.yCurr.toFixed(1)}`).join(' ')
+      );
+      document.getElementById('chart-line-prior').setAttribute(
+        'points',
+        state.chartPoints.map((p) => `${p.x.toFixed(1)},${p.yPrior.toFixed(1)}`).join(' ')
+      );
+
+      updateChartHover(state.hoveredIndex);
+    }
+
+    function updateChartHover(index) {
+      if (!state.chartPoints.length) return;
+      const clamped = Math.max(0, Math.min(state.chartPoints.length - 1, index));
+      state.hoveredIndex = clamped;
+      const pt = state.chartPoints[clamped];
+      const viewData = VIEW_CONFIG[state.view];
+
+      const crosshair = document.getElementById('crosshair-line');
+      crosshair.setAttribute('x1', pt.x.toFixed(1));
+      crosshair.setAttribute('x2', pt.x.toFixed(1));
+
+      const dotCurr = document.getElementById('dot-current');
+      dotCurr.setAttribute('cx', pt.x.toFixed(1));
+      dotCurr.setAttribute('cy', pt.yCurr.toFixed(1));
+
+      const dotPrior = document.getElementById('dot-prior');
+      dotPrior.setAttribute('cx', pt.x.toFixed(1));
+      dotPrior.setAttribute('cy', pt.yPrior.toFixed(1));
+
+      const pctDiff = pt.prior !== 0 ? ((pt.curr - pt.prior) / pt.prior) * 100 : 0;
+      const sign = pctDiff > 0 ? '+' : '';
+      document.getElementById('tooltip-date-text').textContent = `${pt.date}, 2026`;
+      document.getElementById('tooltip-delta-text').textContent = `${sign}${pctDiff.toFixed(1)}%`;
+      document.getElementById('tooltip-current-val').textContent = viewData.formatVal(pt.curr);
+      document.getElementById('tooltip-prior-val').textContent = viewData.formatVal(pt.prior);
+    }
+
+    const chartViewport = document.getElementById('chart-viewport');
+    const chartSvg = document.getElementById('chart-svg');
+
+    function handlePointerMove(clientX) {
+      if (!state.chartPoints.length) return;
+      const rect = chartSvg.getBoundingClientRect();
+      const relX = ((clientX - rect.left) / rect.width) * 720;
+
+      let closestIdx = 0;
+      let minDist = Infinity;
+      state.chartPoints.forEach((pt, idx) => {
+        const dist = Math.abs(pt.x - relX);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
+        }
+      });
+
+      updateChartHover(closestIdx);
+    }
+
+    chartViewport.addEventListener('pointermove', (e) => handlePointerMove(e.clientX));
+    chartViewport.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        updateChartHover(state.hoveredIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        updateChartHover(state.hoveredIndex + 1);
+      }
+    });
+
+    /* ==========================================================================
+       DENSE ANALYTICS DATA TABLE (Filter, Sort, Empty State, CSV Export)
+       ========================================================================== */
+    function getComputedRows() {
+      const win = WINDOW_CONFIG[state.window];
+      return WORKSPACE_BASE.map((row) => {
+        const seats = Math.max(8, row.seats + win.seatOffset);
+        const events = Math.round(row.events30d * win.eventScale);
+        const nrrDelta = Number((row.nrrDelta + win.nrrShift).toFixed(1));
+        return {
+          ...row,
+          seats,
+          events,
+          nrrDelta
+        };
+      });
+    }
+
+    function getFilteredAndSortedRows() {
+      const query = state.search.trim().toLowerCase();
+      let rows = getComputedRows().filter((row) => {
+        const matchesStatus = state.statusFilter === 'all' || row.status === state.statusFilter;
+        const matchesSearch =
+          !query ||
+          row.name.toLowerCase().includes(query) ||
+          row.id.toLowerCase().includes(query) ||
+          row.plan.toLowerCase().includes(query);
+        return matchesStatus && matchesSearch;
+      });
+
+      rows.sort((a, b) => {
+        const valA = a[state.sortKey];
+        const valB = b[state.sortKey];
+        const cmp =
+          typeof valA === 'string'
+            ? valA.localeCompare(valB)
+            : Number(valA) - Number(valB);
+        return state.sortDir === 'asc' ? cmp : -cmp;
+      });
+
+      return rows;
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'Healthy') return 'status-positive';
+      if (status === 'Threshold') return 'status-warning';
+      return 'status-negative';
+    }
+
+    function renderTable() {
+      const viewData = VIEW_CONFIG[state.view];
+      document.getElementById('table-title').textContent = viewData.tableTitle;
+
+      const rows = getFilteredAndSortedRows();
+      const tbody = document.getElementById('workspace-tbody');
+      const tableScroll = document.getElementById('table-scroll');
+      const emptyState = document.getElementById('table-empty');
+      const countBadge = document.getElementById('row-count-badge');
+      const exportBtn = document.getElementById('export-csv-btn');
+
+      countBadge.textContent = `${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`;
+      exportBtn.disabled = rows.length === 0;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '';
+        tableScroll.hidden = true;
+        emptyState.hidden = false;
+        return;
+      }
+
+      tableScroll.hidden = false;
+      emptyState.hidden = true;
+
+      tbody.innerHTML = rows
+        .map((row) => {
+          const deltaClass =
+            row.nrrDelta > 0 ? 'positive' : row.nrrDelta < 0 ? 'negative' : 'neutral';
+          const deltaSign = row.nrrDelta > 0 ? '+' : '';
+          return `
+            <tr>
+              <td class="col-pinned">
+                <div class="entity-cell">
+                  <span class="entity-name">${row.name}</span>
+                  <span class="entity-id">${row.id}</span>
+                </div>
+              </td>
+              <td>${row.plan}</td>
+              <td class="col-center">
+                <span class="status-badge ${statusBadgeClass(row.status)}">${row.status}</span>
+              </td>
+              <td class="num-col">${row.seats.toLocaleString('en-US')}</td>
+              <td class="num-col">${row.events.toLocaleString('en-US')}</td>
+              <td class="num-col">
+                <span class="delta-inline ${deltaClass}">${deltaSign}${row.nrrDelta.toFixed(1)}%</span>
+              </td>
+              <td class="num-col">$${row.arr.toLocaleString('en-US')}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // Filter & Search Listeners
+    const workspaceFilterInput = document.getElementById('workspace-filter');
+    const statusFilterSelect = document.getElementById('status-filter');
+
+    workspaceFilterInput.addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderTable();
+    });
+
+    statusFilterSelect.addEventListener('change', (e) => {
+      state.statusFilter = e.target.value;
+      renderTable();
+    });
+
+    document.getElementById('reset-filters-btn').addEventListener('click', () => {
+      state.search = '';
+      state.statusFilter = 'all';
+      workspaceFilterInput.value = '';
+      statusFilterSelect.value = 'all';
+      renderTable();
+      workspaceFilterInput.focus();
+    });
+
+    // Column Sorting
+    document.querySelectorAll('.sort-btn[data-sort]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-sort');
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortKey = key;
+          state.sortDir = key === 'name' || key === 'plan' || key === 'status' ? 'asc' : 'desc';
+        }
+
+        document.querySelectorAll('.sort-btn[data-sort]').forEach((b) => {
+          const active = b === btn;
+          b.setAttribute(
+            'aria-sort',
+            active ? (state.sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
+          );
+          b.querySelector('.sort-indicator').textContent = active
+            ? state.sortDir === 'asc'
+              ? '↑'
+              : '↓'
+            : '↕';
+        });
+
+        renderTable();
+      });
+    });
+
+    // CSV Export of Visible Filtered Rows
+    let bannerTimer = null;
+    function showBanner(message) {
+      const banner = document.getElementById('status-banner');
+      banner.textContent = message;
+      banner.hidden = false;
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => {
+        banner.hidden = true;
+      }, 3200);
+    }
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const rows = getFilteredAndSortedRows();
+      if (!rows.length) return;
+
+      const headers = ['Workspace ID', 'Workspace Name', 'Plan', 'Status', 'Active Seats', `Events (${state.window})`, 'NRR Delta (%)', 'ARR (USD)'];
+      const csvLines = [
+        headers.join(','),
+        ...rows.map((r) =>
+          [
+            r.id,
+            `"${r.name.replace(/"/g, '""')}"`,
+            r.plan,
+            r.status,
+            r.seats,
+            r.events,
+            r.nrrDelta.toFixed(1),
+            r.arr
+          ].join(',')
+        )
+      ];
+
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const filename = `telemetryos-${state.view}-${state.window}.csv`;
+      link.href = url;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showBanner(`Exported ${rows.length} rows to ${filename}`);
+    });
+
+    /* ==========================================================================
+       INITIAL RENDER
+       ========================================================================== */
+    function renderAll() {
+      renderKpis();
+      renderChart();
+      renderTable();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
